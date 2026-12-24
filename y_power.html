@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F0C0A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Y POWER | إدارة صالة كمال الأجسام</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Arabic Font (Cairo) & Numeric Font (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- QR Code Generator Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- QR Code Scanner Library -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgMain: '#0F0C0A',
+            cardBg: '#1D1611',
+            cardHover: '#261D16',
+            accent: '#FF5E00',
+            accentLight: '#FF6A00',
+            paid: '#22C55E',
+            danger: '#EF4444',
+            mutedText: '#A89F96',
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'Inter', 'sans-serif'],
+            num: ['Inter', 'Cairo', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #090706;
+      color: #FFFFFF;
+      font-family: 'Cairo', 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Mobile App Shell with Dynamic Contextual Background */
+    #app-shell {
+      background-color: #14100D;
+      min-height: 100vh;
+      max-width: 440px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+
+    #app-bg-layer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: blur(2px) brightness(0.42);
+      transform: scale(1.04);
+      transition: background-image 0.35s ease-in-out;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #app-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(18, 13, 10, 0.82) 0%, rgba(18, 13, 10, 0.88) 55%, rgba(14, 10, 8, 0.96) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #main-content {
+      position: relative;
+      z-index: 2;
+    }
+    /* Contextual Dark Gym Backgrounds */
+    .bg-ctx-home {
+      background-image: url('https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1080&q=85');
+      filter: blur(1px) brightness(0.55) contrast(1.08) !important;
+    }
+    .bg-ctx-members {
+      background-image: url('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=900&q=80');
+    }
+    .bg-ctx-new-member {
+      background-image: url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=80');
+    }
+    .bg-ctx-details {
+      background-image: url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80');
+    }
+    .bg-ctx-scan {
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(255, 85, 0, 0.25) 0%, transparent 55%),
+        linear-gradient(rgba(255, 85, 0, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 85, 0, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px !important;
+      filter: none !important;
+    }
+    .bg-ctx-settings {
+      background-image: url('https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=900&q=80');
+    }
+
+    @media (min-width: 480px) {
+      body {
+        padding: 16px 0;
+      }
+      #app-shell {
+        min-height: calc(100vh - 32px);
+        border-radius: 36px;
+        border: 3px solid #2A231E;
+        overflow: hidden;
+      }
+      #bottom-nav {
+        border-bottom-left-radius: 33px;
+        border-bottom-right-radius: 33px;
+      }
+    }
+
+    /* Hide scrollbar cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth screen transition */
+    .screen {
+      display: none;
+      animation: fadeSlide 0.22s ease-out;
+    }
+    .screen.active {
+      display: block;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom dashed border for photo upload */
+    .dashed-orange {
+      border: 2.5px dashed #FF6A00;
+    }
+
+    /* QR reader styling overrides */
+    #qr-reader {
+      border: none !important;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #140F0C;
+    }
+    #qr-reader video {
+      border-radius: 20px;
+      object-fit: cover;
+    }
+    #qr-reader__dashboard_section_csr button {
+      background: #FF5E00 !important;
+      color: #fff !important;
+      border: none !important;
+      border-radius: 12px !important;
+      padding: 8px 16px !important;
+      font-family: 'Cairo', sans-serif !important;
+      font-weight: 700 !important;
+      margin-top: 8px !important;
+    }
+    #qr-reader__status_span {
+      color: #A89F96 !important;
+      font-family: 'Cairo', sans-serif !important;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+
+    /* QR Canvas Box */
+    #member-qr-code img, #member-qr-code canvas {
+      border-radius: 12px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Contextual Background Layers -->
+    <div id="app-bg-layer" class="bg-ctx-home"></div>
+    <div id="app-bg-overlay"></div>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 px-4 pt-4">
+
+      <!-- ===================================== -->
+      <!-- 1. الرئيسية (HOME SCREEN)              -->
+      <!-- ===================================== -->
+      <section id="screen-home" class="screen active">
+        <!-- Top Banner Illustration -->
+        <div class="relative w-full rounded-3xl overflow-hidden bg-[#260D04] border border-[#3E1C0B] mb-4 shadow-lg">
+          <div class="relative w-full aspect-[16/10] flex items-center justify-center">
+            <!-- Custom Weightlifter Silhouette SVG with Glowing Spotlights -->
+            <svg viewBox="0 0 400 250" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="beam1" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FF6A00" stop-opacity="0.9" />
+                  <stop offset="100%" stop-color="#4A1703" stop-opacity="0.35" />
+                </linearGradient>
+                <linearGradient id="beam2" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FF8C00" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#2B0D03" stop-opacity="0.2" />
+                </linearGradient>
+                <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#FF8800" />
+                  <stop offset="50%" stop-color="#FFB703" />
+                  <stop offset="100%" stop-color="#FF6A00" />
+                </linearGradient>
+              </defs>
+              <!-- Dark Warm Background -->
+              <rect width="400" height="250" fill="#2A0F05" />
+              <!-- Outer Spotlight Triangles -->
+              <polygon points="200,32 0,250 400,250" fill="url(#beam2)" />
+              <polygon points="200,32 108,250 292,250" fill="#240C04" opacity="0.82" />
+              <!-- Inner Bright Spotlight Triangle -->
+              <polygon points="200,32 135,250 265,250" fill="url(#beam1)" />
+
+              <!-- Barbell -->
+              <g>
+                <!-- Bar -->
+                <rect x="42" y="54" width="316" height="8" rx="4" fill="url(#barGrad)" />
+                <!-- Left Plates -->
+                <rect x="52" y="20" width="16" height="76" rx="8" fill="#FF8C00" />
+                <rect x="74" y="30" width="15" height="56" rx="7" fill="#FF7700" />
+                <!-- Right Plates -->
+                <rect x="332" y="20" width="16" height="76" rx="8" fill="#FF8C00" />
+                <rect x="311" y="30" width="15" height="56" rx="7" fill="#FF7700" />
+              </g>
+
+              <!-- Weightlifter Silhouette -->
+              <g fill="#0A0807">
+                <!-- Head -->
+                <circle cx="200" cy="92" r="24" />
+                <!-- Left Arm -->
+                <path d="M168 128 L128 106 L124 62 L140 62 L144 96 L180 116 Z" />
+                <!-- Right Arm -->
+                <path d="M232 128 L272 106 L276 62 L260 62 L256 96 L220 116 Z" />
+                <!-- Torso -->
+                <path d="M168 122 C180 116 220 116 232 122 L222 192 L178 192 Z" />
+                <!-- Left Leg -->
+                <path d="M178 188 L158 250 L190 250 L200 202 Z" />
+                <!-- Right Leg -->
+                <path d="M222 188 L242 250 L210 250 L200 202 Z" />
+              </g>
+
+              <!-- Title Text inside Banner -->
+              <text x="200" y="28" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="25" letter-spacing="1.5">Y POWER</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 2x2 Live Statistics Grid -->
+        <div class="grid grid-cols-2 gap-3 mb-3.5">
+          <!-- المشتركون -->
+          <button onclick="openMembersFiltered('active')" class="bg-cardBg hover:bg-cardHover active:scale-[0.98] transition rounded-2xl py-4 px-3 text-center border border-[#2C221A]">
+            <div id="stat-active" class="text-3xl font-extrabold text-accent tabular-nums leading-tight">0</div>
+            <div class="text-sm text-white/90 font-semibold mt-1" data-i18n="stat_active">المشتركون</div>
+          </button>
+
+          <!-- غير المشتركين -->
+          <button onclick="openMembersFiltered('expired')" class="bg-cardBg hover:bg-cardHover active:scale-[0.98] transition rounded-2xl py-4 px-3 text-center border border-[#2C221A]">
+            <div id="stat-expired" class="text-3xl font-extrabold text-accent tabular-nums leading-tight">0</div>
+            <div class="text-sm text-white/90 font-semibold mt-1" data-i18n="stat_expired">غير المشتركين</div>
+          </button>
+
+          <!-- حضور اليوم (حصص) -->
+          <button onclick="switchTab('scan')" class="bg-cardBg hover:bg-cardHover active:scale-[0.98] transition rounded-2xl py-4 px-3 text-center border border-[#2C221A]">
+            <div id="stat-today" class="text-3xl font-extrabold text-accent tabular-nums leading-tight">0</div>
+            <div class="text-sm text-white/90 font-semibold mt-1" data-i18n="stat_today">حضور اليوم (حصص)</div>
+          </button>
+
+          <!-- عليهم كريدي -->
+          <button onclick="openMembersFiltered('credit')" class="bg-cardBg hover:bg-cardHover active:scale-[0.98] transition rounded-2xl py-4 px-3 text-center border border-[#2C221A]">
+            <div id="stat-credit" class="text-3xl font-extrabold text-accent tabular-nums leading-tight">0</div>
+            <div class="text-sm text-white/90 font-semibold mt-1" data-i18n="stat_credit">عليهم كريدي</div>
+          </button>
+        </div>
+
+        <!-- Expiring Soon Alert Bar -->
+        <button onclick="openMembersFiltered('expiring')" class="w-full bg-cardBg hover:bg-cardHover active:scale-[0.99] transition rounded-2xl py-3.5 px-4 border border-[#2C221A] flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+            </svg>
+            <span class="text-base font-bold text-white" data-i18n="expiring_bar">ينتهي اشتراكهم قريبا</span>
+          </div>
+          <span id="stat-expiring" class="text-lg font-extrabold text-white tabular-nums">0</span>
+        </button>
+
+        <!-- Primary Action Button -->
+        <button onclick="openNewMemberForm()" class="w-full bg-accent hover:bg-accentLight active:scale-[0.98] transition text-white font-extrabold text-lg py-4 rounded-2xl shadow-lg shadow-[#FF5E00]/25 flex items-center justify-center gap-2">
+          <span>+</span>
+          <span data-i18n="btn_new_member">تسجيل عضو جديد</span>
+        </button>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 2. الأعضاء (MEMBERS LIST SCREEN)       -->
+      <!-- ===================================== -->
+      <section id="screen-members" class="screen">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-4">
+          <h1 class="text-2xl font-extrabold text-white">
+            <span id="members-header-title">المشتركون</span> (<span id="members-header-count" class="tabular-nums">0</span>)
+          </h1>
+          <button onclick="toggleSearch()" aria-label="بحث" class="w-12 h-12 rounded-full border-2 border-accent flex items-center justify-center text-accent hover:bg-accent/10 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="round" d="M20 20l-4-4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Toggleable Search Bar -->
+        <div id="search-container" class="hidden mb-3">
+          <input id="member-search-input" type="text" oninput="renderMembersList()" data-i18n-placeholder="search_placeholder" placeholder="ابحث بالاسم أو رقم الهاتف..." class="w-full bg-cardBg border border-accent/50 rounded-2xl px-4 py-3 text-white placeholder-mutedText focus:outline-none focus:border-accent text-sm" />
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+          <button data-filter="all" onclick="setMemberFilter('all')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-accent text-white transition" data-i18n="filter_all">الكل</button>
+          <button data-filter="active" onclick="setMemberFilter('active')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-cardBg text-mutedText border border-[#2C221A] transition" data-i18n="filter_active">نشط</button>
+          <button data-filter="expiring" onclick="setMemberFilter('expiring')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-cardBg text-mutedText border border-[#2C221A] transition" data-i18n="filter_expiring">ينتهي قريباً</button>
+          <button data-filter="expired" onclick="setMemberFilter('expired')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-cardBg text-mutedText border border-[#2C221A] transition" data-i18n="filter_expired">غير مشتركين</button>
+          <button data-filter="credit" onclick="setMemberFilter('credit')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-cardBg text-mutedText border border-[#2C221A] transition" data-i18n="filter_credit">كريدي</button>
+        </div>
+
+        <!-- Members List Container -->
+        <div id="members-list" class="flex flex-col gap-3"></div>
+
+        <!-- Empty State -->
+        <div id="members-empty" class="hidden text-center py-12 bg-cardBg rounded-3xl border border-[#2C221A] mt-2">
+          <div class="text-4xl mb-2">🏋️</div>
+          <p class="text-white font-bold" data-i18n="empty_members_title">لا يوجد أعضاء مطابقون</p>
+          <p class="text-xs text-mutedText mt-1" data-i18n="empty_members_sub">أضف عضواً جديداً أو غيّر كلمة البحث</p>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 3. عضو جديد (NEW / EDIT MEMBER)        -->
+      <!-- ===================================== -->
+      <section id="screen-new-member" class="screen">
+        <div class="flex items-center justify-between mb-4">
+          <h1 id="form-screen-title" class="text-2xl font-extrabold text-white mx-auto">عضو جديد</h1>
+          <button id="form-back-btn" onclick="cancelMemberForm()" class="absolute left-4 top-4 w-9 h-9 rounded-full bg-cardBg flex items-center justify-center text-white/80 hover:text-white border border-[#2C221A]">
+            ✕
+          </button>
+        </div>
+
+        <form id="member-form" onsubmit="handleSaveMember(event)" class="flex flex-col gap-3.5">
+          <!-- Photo Upload -->
+          <div class="flex flex-col items-center my-1">
+            <label for="photo-input" class="cursor-pointer group">
+              <div id="photo-preview-box" class="w-28 h-28 rounded-full dashed-orange bg-cardBg flex items-center justify-center overflow-hidden group-hover:bg-cardHover transition">
+                <svg id="photo-placeholder-icon" class="w-9 h-9 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l1.5-2h7L17 7h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <circle cx="12" cy="13" r="3.5" />
+                </svg>
+                <img id="photo-preview-img" src="" alt="صورة العضو" class="hidden w-full h-full object-cover" />
+              </div>
+            </label>
+            <input id="photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+            <span class="text-sm text-white/90 font-semibold mt-2.5">إضافة صورة (اختيارية)</span>
+          </div>
+
+          <!-- Inputs -->
+          <input id="input-first-name" type="text" required placeholder="الاسم" class="w-full bg-[#140F0C] border border-[#5B4D42] focus:border-accent rounded-2xl px-4 py-3.5 text-white placeholder-white/70 focus:outline-none text-base font-medium" />
+          <input id="input-last-name" type="text" required placeholder="اللقب" class="w-full bg-[#140F0C] border border-[#5B4D42] focus:border-accent rounded-2xl px-4 py-3.5 text-white placeholder-white/70 focus:outline-none text-base font-medium" />
+          <input id="input-phone" type="tel" dir="ltr" required placeholder="0550 00 00 00" class="w-full bg-[#140F0C] border border-[#5B4D42] focus:border-accent rounded-2xl px-4 py-3.5 text-white placeholder-white/50 focus:outline-none text-base font-medium text-right" />
+
+          <!-- Subscription Type -->
+          <div>
+            <label class="block text-sm font-bold text-white mb-2">نوع الاشتراك</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="btn-type-30days" onclick="selectSubType('30days')" class="py-3.5 rounded-2xl font-bold text-base bg-accent text-white border-2 border-accent transition">30 يوما</button>
+              <button type="button" id="btn-type-16sessions" onclick="selectSubType('16sessions')" class="py-3.5 rounded-2xl font-bold text-base bg-cardBg text-white border border-accent transition">16 حصة</button>
+            </div>
+          </div>
+
+          <!-- Editable Price -->
+          <div>
+            <label class="block text-sm font-bold text-white mb-1.5">المبلغ (دج)</label>
+            <input id="input-price" type="number" min="0" required class="w-full bg-[#140F0C] border border-[#5B4D42] focus:border-accent rounded-2xl px-4 py-3 text-white focus:outline-none text-base font-bold tabular-nums" />
+          </div>
+
+          <!-- Payment Status -->
+          <div>
+            <label class="block text-sm font-bold text-white mb-2">الدفع</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="btn-pay-paid" onclick="selectPayStatus('paid')" class="py-3 rounded-2xl font-bold text-sm bg-accent text-white border border-accent transition">تم الدفع</button>
+              <button type="button" id="btn-pay-unpaid" onclick="selectPayStatus('unpaid')" class="py-3 rounded-2xl font-bold text-sm bg-cardBg text-white border border-accent transition">لم يدفع</button>
+              <button type="button" id="btn-pay-credit" onclick="selectPayStatus('credit')" class="py-3 rounded-2xl font-bold text-sm bg-cardBg text-white border border-accent transition">كريدي</button>
+            </div>
+          </div>
+
+          <!-- Credit Amount Input (conditional) -->
+          <div id="credit-amount-wrapper" class="hidden">
+            <label class="block text-sm font-bold text-accent mb-1.5">المبلغ المتبقي (كريدي - دج)</label>
+            <input id="input-credit-amount" type="number" min="0" placeholder="مثال: 500" class="w-full bg-[#140F0C] border border-accent rounded-2xl px-4 py-3 text-white focus:outline-none text-base font-bold tabular-nums" />
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="w-full bg-accent hover:bg-accentLight active:scale-[0.98] transition text-white font-extrabold text-lg py-4 rounded-2xl mt-2 shadow-lg shadow-[#FF5E00]/25">
+            حفظ
+          </button>
+        </form>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 4. تفاصيل العضو (MEMBER DETAILS)       -->
+      <!-- ===================================== -->
+      <section id="screen-details" class="screen">
+        <!-- Back Arrow -->
+        <div class="flex items-center justify-between mb-1">
+          <button onclick="switchTab('members')" class="w-10 h-10 rounded-full hover:bg-cardBg flex items-center justify-center text-white active:scale-95 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <span id="detail-frozen-badge" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/40">❄️ الاشتراك مجمد</span>
+        </div>
+
+        <!-- Avatar & Header Info -->
+        <div class="flex flex-col items-center text-center mb-4">
+          <div id="detail-avatar" class="w-28 h-28 rounded-full border-[3px] border-accent bg-cardBg flex items-center justify-center overflow-hidden mb-3 shadow-lg"></div>
+          <h2 id="detail-name" class="text-2xl font-extrabold text-white"></h2>
+          <p id="detail-phone" class="text-sm text-white/80 tabular-nums mt-0.5" dir="ltr"></p>
+          <p id="detail-status-text" class="text-sm font-bold text-paid mt-1"></p>
+        </div>
+
+        <!-- 30-Day Countdown Timer Section -->
+        <div id="detail-timer-section" class="mb-3.5">
+          <div class="grid grid-cols-4 gap-2 mb-3">
+            <div class="bg-cardBg border border-[#2C221A] rounded-2xl py-3 text-center">
+              <div id="cd-days" class="text-2xl font-extrabold text-accent tabular-nums">00</div>
+              <div class="text-xs text-white/85 font-semibold mt-0.5">يوم</div>
+            </div>
+            <div class="bg-cardBg border border-[#2C221A] rounded-2xl py-3 text-center">
+              <div id="cd-hours" class="text-2xl font-extrabold text-accent tabular-nums">00</div>
+              <div class="text-xs text-white/85 font-semibold mt-0.5">ساعة</div>
+            </div>
+            <div class="bg-cardBg border border-[#2C221A] rounded-2xl py-3 text-center">
+              <div id="cd-minutes" class="text-2xl font-extrabold text-accent tabular-nums">00</div>
+              <div class="text-xs text-white/85 font-semibold mt-0.5">دقيقة</div>
+            </div>
+            <div class="bg-cardBg border border-[#2C221A] rounded-2xl py-3 text-center">
+              <div id="cd-seconds" class="text-2xl font-extrabold text-accent tabular-nums">00</div>
+              <div class="text-xs text-white/85 font-semibold mt-0.5">ثانية</div>
+            </div>
+          </div>
+
+          <!-- Dates Card -->
+          <div class="bg-cardBg border border-[#2C221A] rounded-2xl p-3.5 flex flex-col gap-2 text-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-white/90 font-semibold">تاريخ الاشتراك</span>
+              <span id="detail-start-date" class="text-white font-bold tabular-nums" dir="ltr"></span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-white/90 font-semibold">ينتهي في</span>
+              <span id="detail-end-date" class="text-white font-bold tabular-nums" dir="ltr"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 16-Session Counter + QR Section -->
+        <div id="detail-sessions-section" class="hidden mb-3.5">
+          <div class="bg-cardBg/95 backdrop-blur-sm border border-[#2C221A] rounded-2xl p-4 text-center">
+            <div class="text-xs text-mutedText font-semibold mb-1" data-i18n="sessions_used_label">الحصص المستهلكة</div>
+            <div class="text-4xl font-extrabold text-accent tabular-nums" dir="ltr">
+              <span id="detail-sessions-used">0</span><span class="text-2xl text-white/60">|16</span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-[#0F0C0A] rounded-full overflow-hidden mt-3 mb-4">
+              <div id="detail-sessions-bar" class="h-full bg-accent rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- Shareable QR Card Container -->
+            <div class="bg-[#14100D] border border-accent/40 rounded-2xl p-3 mb-3">
+              <div class="flex items-center justify-center gap-2 mb-2">
+                <div id="qr-card-mini-avatar" class="w-8 h-8 rounded-full overflow-hidden bg-accent flex items-center justify-center text-white text-xs font-bold shrink-0"></div>
+                <div class="text-right">
+                  <div id="qr-card-name" class="text-sm font-bold text-white leading-tight"></div>
+                  <div id="qr-card-progress" class="text-[11px] text-accent font-bold tabular-nums" dir="ltr">0|16</div>
+                </div>
+              </div>
+              <div class="bg-white p-3 rounded-2xl inline-block shadow-md">
+                <div id="member-qr-code"></div>
+              </div>
+            </div>
+            <p class="text-[11px] text-mutedText mb-3" data-i18n="qr_scan_hint">امسح هذا الرمز لخصم حصة تلقائياً</p>
+
+            <!-- Download & Share QR Buttons -->
+            <div class="grid grid-cols-2 gap-2 mb-2.5">
+              <button onclick="downloadMemberQR()" class="bg-[#2A1E15] hover:bg-[#38271B] border border-[#4A382B] text-white font-bold py-2.5 rounded-xl active:scale-95 transition text-xs flex items-center justify-center gap-1.5">
+                <span>⬇️</span>
+                <span data-i18n="btn_download_qr">تحميل QR</span>
+              </button>
+              <button onclick="shareMemberQR()" class="bg-[#2A1E15] hover:bg-[#38271B] border border-accent text-accent font-bold py-2.5 rounded-xl active:scale-95 transition text-xs flex items-center justify-center gap-1.5">
+                <span>📤</span>
+                <span data-i18n="btn_share_qr">مشاركة QR</span>
+              </button>
+            </div>
+
+            <!-- Quick Deduct Button -->
+            <button onclick="deductSessionForCurrent()" class="w-full bg-accent/15 hover:bg-accent/25 border border-accent text-accent font-bold py-2.5 rounded-xl active:scale-95 transition text-sm" data-i18n="btn_deduct_now">
+              خصم حصة الآن (+1|16)
+            </button>
+
+            <!-- Session Attendance Log -->
+            <div id="detail-session-log-wrap" class="mt-3 pt-3 border-t border-[#2C221A] text-right hidden">
+              <div class="text-xs font-bold text-accent mb-1.5" data-i18n="session_log_title">سجل الحصص المخصومة</div>
+              <div id="detail-session-log" class="flex flex-col gap-1 max-h-28 overflow-y-auto no-scrollbar text-[11px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Card -->
+        <div class="bg-cardBg border border-[#2C221A] rounded-2xl px-4 py-3.5 flex items-center justify-between mb-3">
+          <span class="text-white font-bold text-sm">الدفع: <span id="detail-price" class="tabular-nums">2500</span> دج</span>
+          <span id="detail-payment-badge" class="font-extrabold text-sm"></span>
+        </div>
+
+        <!-- Subscription History Card -->
+        <div class="bg-cardBg border border-[#2C221A] rounded-2xl p-4 mb-4">
+          <h3 class="text-accent font-bold text-sm mb-2.5">سجل الاشتراكات</h3>
+          <div id="detail-history-list" class="flex flex-col gap-1.5 text-sm"></div>
+        </div>
+
+        <!-- Primary Renewal Button -->
+        <button onclick="renewCurrentMember()" class="w-full bg-accent hover:bg-accentLight active:scale-[0.98] transition text-white font-extrabold text-lg py-3.5 rounded-2xl shadow-lg shadow-[#FF5E00]/25 mb-3">
+          إعادة الاشتراك
+        </button>
+
+        <!-- Secondary Action Row -->
+        <div class="grid grid-cols-3 gap-2.5 mb-3">
+          <button onclick="openWhatsAppCurrent()" class="py-2.5 rounded-xl border border-accent text-white font-bold text-sm hover:bg-accent/10 active:scale-95 transition">واتساب</button>
+          <button id="btn-freeze-member" onclick="toggleFreezeCurrent()" class="py-2.5 rounded-xl border border-accent text-white font-bold text-sm hover:bg-accent/10 active:scale-95 transition">تجميد</button>
+          <button onclick="editCurrentMember()" class="py-2.5 rounded-xl border border-accent text-white font-bold text-sm hover:bg-accent/10 active:scale-95 transition">تعديل</button>
+        </div>
+
+        <!-- Delete Member Button -->
+        <button onclick="confirmDeleteCurrent()" class="w-full py-3 rounded-xl border border-[#F87171]/60 text-[#FCA5A5] hover:bg-danger/10 active:scale-[0.98] transition font-bold text-sm flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16" />
+          </svg>
+          <span>حذف المشترك</span>
+        </button>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 5. مسح QR (QR SCANNER SCREEN)          -->
+      <!-- ===================================== -->
+      <section id="screen-scan" class="screen">
+        <div class="text-center mb-4">
+          <h1 class="text-2xl font-extrabold text-white">مسح رمز QR</h1>
+          <p class="text-xs text-mutedText mt-1">وجّه الكاميرا نحو رمز العضو لخصم حصة تلقائياً</p>
+        </div>
+
+        <!-- Camera Scanner Container -->
+        <div class="bg-cardBg border border-[#2C221A] rounded-3xl p-3 mb-4">
+          <div id="qr-reader" class="w-full min-h-[220px] flex items-center justify-center text-mutedText text-sm">
+            <span>اضغط على "تشغيل الكاميرا" بالأسفل</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <button onclick="startQrScanner()" class="bg-accent hover:bg-accentLight text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">تشغيل الكاميرا</button>
+            <button onclick="stopQrScanner()" class="bg-[#2A1E15] border border-[#4A382B] text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">إيقاف</button>
+          </div>
+        </div>
+
+        <!-- Scan Result Card -->
+        <div id="scan-result-card" class="hidden bg-[#132419]/95 border border-paid rounded-2xl p-4 mb-4 text-center shadow-lg">
+          <div class="flex items-center justify-center gap-3 mb-2.5">
+            <div id="scan-result-avatar" class="w-14 h-14 rounded-full border-2 border-paid overflow-hidden bg-accent flex items-center justify-center text-white font-extrabold text-lg shrink-0"></div>
+            <div class="text-right">
+              <div class="text-paid font-extrabold text-base" id="scan-result-title">تم الخصم بنجاح ✓</div>
+              <div class="text-white font-bold text-sm" id="scan-result-name"></div>
+              <div class="text-accent font-extrabold text-base tabular-nums" dir="ltr" id="scan-result-progress">1|16</div>
+            </div>
+          </div>
+          <div class="text-xs text-white/80 mb-2" id="scan-result-desc"></div>
+          <div id="scan-result-history" class="text-[11px] text-white/75 bg-black/25 rounded-xl p-2 max-h-24 overflow-y-auto no-scrollbar flex flex-col gap-1 mb-2.5"></div>
+          <button id="scan-result-renew-btn" onclick="openRenewFromScan()" class="hidden w-full bg-accent text-white font-bold py-2 rounded-xl text-xs active:scale-95 transition" data-i18n="btn_renew">إعادة الاشتراك</button>
+        </div>
+
+        <!-- Manual Fallback / Quick Test -->
+        <div class="bg-cardBg border border-[#2C221A] rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-accent mb-2.5">خصم يدوي / تجربة سريعة</h3>
+          <div class="flex gap-2 mb-3">
+            <input id="manual-qr-input" type="text" placeholder="أدخل كود العضو (مثال: YP-1002)" class="flex-1 bg-[#140F0C] border border-[#4A382B] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-accent" />
+            <button onclick="handleManualCode()" class="bg-accent text-white font-bold px-4 rounded-xl text-sm active:scale-95 transition">تطبيق</button>
+          </div>
+          <div class="text-xs text-mutedText mb-2">أو اختر عضو 16 حصة مباشرة:</div>
+          <div id="quick-session-members" class="flex flex-col gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 6. الإعدادات (SETTINGS SCREEN)         -->
+      <!-- ===================================== -->
+      <section id="screen-settings" class="screen">
+        <h1 class="text-2xl font-extrabold text-white mb-4" data-i18n="settings_title">الإعدادات</h1>
+
+        <!-- Language Selector Card -->
+        <div class="bg-cardBg/95 backdrop-blur-sm border border-[#2C221A] rounded-2xl p-4 mb-3.5">
+          <div class="flex items-center gap-2.5 mb-2.5">
+            <span class="text-xl">🌐</span>
+            <h2 class="text-base font-bold text-white" data-i18n="lang_title">لغة التطبيق</h2>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setLanguage('ar')" id="lang-btn-ar" class="py-2.5 rounded-xl font-bold text-sm border transition">العربية</button>
+            <button type="button" onclick="setLanguage('fr')" id="lang-btn-fr" class="py-2.5 rounded-xl font-bold text-sm border transition">Français</button>
+            <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="py-2.5 rounded-xl font-bold text-sm border transition">English</button>
+          </div>
+        </div>
+
+        <!-- Notifications Card -->
+        <div class="bg-cardBg/95 backdrop-blur-sm border border-[#2C221A] rounded-2xl p-4 mb-3.5">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="text-xl">🔔</span>
+            <h2 class="text-base font-bold text-white" data-i18n="notif_title">إشعارات انتهاء الاشتراك</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="requestNotificationPermission()" class="bg-accent hover:bg-accentLight text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition" data-i18n="btn_enable_notif">تفعيل الإشعارات</button>
+            <button type="button" onclick="testExpiryNotification()" class="bg-[#2A1E15] border border-accent text-accent font-bold py-2.5 rounded-xl text-sm active:scale-95 transition" data-i18n="btn_test_notif">تجربة إشعار</button>
+          </div>
+          <div id="notif-status-text" class="text-xs text-mutedText mt-2.5 text-center"></div>
+        </div>
+
+        <!-- Default Prices Card -->
+        <div class="bg-cardBg border border-[#2C221A] rounded-2xl p-4 mb-3.5">
+          <h2 class="text-base font-bold text-white mb-3">الأسعار الافتراضية (دج)</h2>
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="block text-xs text-mutedText mb-1">اشتراك 30 يوما</label>
+              <input id="setting-price-30" type="number" class="w-full bg-[#140F0C] border border-[#4A382B] rounded-xl px-3 py-2.5 text-white font-bold tabular-nums focus:outline-none focus:border-accent" />
+            </div>
+            <div>
+              <label class="block text-xs text-mutedText mb-1">اشتراك 16 حصة</label>
+              <input id="setting-price-16" type="number" class="w-full bg-[#140F0C] border border-[#4A382B] rounded-xl px-3 py-2.5 text-white font-bold tabular-nums focus:outline-none focus:border-accent" />
+            </div>
+          </div>
+          <button onclick="saveSettings()" class="w-full bg-[#2A1E15] hover:bg-[#38271B] border border-accent text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">حفظ الأسعار</button>
+        </div>
+
+        <!-- Data Backup Card -->
+        <div class="bg-cardBg border border-[#2C221A] rounded-2xl p-4">
+          <h2 class="text-base font-bold text-white mb-3">النسخ الاحتياطي للبيانات</h2>
+          <div class="flex flex-col gap-2.5">
+            <button onclick="exportDataJSON()" class="w-full bg-[#2A1E15] border border-[#4A382B] text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">
+              تصدير نسخة احتياطية (JSON)
+            </button>
+            <label class="w-full bg-[#2A1E15] border border-[#4A382B] text-white font-bold py-2.5 rounded-xl text-sm text-center cursor-pointer active:scale-95 transition block">
+              استيراد نسخة احتياطية (JSON)
+              <input type="file" accept="application/json" class="hidden" onchange="importDataJSON(event)" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-[#0F0C0A]/95 backdrop-blur-md border-t border-[#221A14] px-2 pt-2.5 pb-3 flex items-center justify-around z-40">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 flex-1 text-accent transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+        </svg>
+        <span class="text-xs font-bold">الرئيسية</span>
+      </button>
+
+      <button onclick="switchTab('members')" data-tab="members" class="nav-btn flex flex-col items-center gap-1 flex-1 text-[#8E867F] transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 19v-1.5a3.5 3.5 0 00-7 0V19m11 0v-1a3 3 0 00-2.5-2.96M12.5 8a3 3 0 11-6 0 3 3 0 016 0zm5.5 2a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+        </svg>
+        <span class="text-xs font-bold">الأعضاء</span>
+      </button>
+
+      <button onclick="switchTab('scan')" data-tab="scan" class="nav-btn flex flex-col items-center gap-1 flex-1 text-[#8E867F] transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h3v3h-3v-3zm3 3h3v3h-3v-3zm0-3h3v1h-3v-1zm-3 3h1v3h-1v-3z" />
+        </svg>
+        <span class="text-xs font-bold">مسح</span>
+      </button>
+
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center gap-1 flex-1 text-[#8E867F] transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
+        </svg>
+        <span class="text-xs font-bold">الإعدادات</span>
+      </button>
+    </nav>
+
+    <!-- Custom In-App Toast Notification -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-[#261D16] border border-accent text-white px-5 py-2.5 rounded-2xl text-sm font-bold shadow-xl z-50 hidden transition-all max-w-[90%] text-center"></div>
+
+    <!-- Custom Confirmation Modal (No native alert/confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <div class="bg-cardBg border border-[#3B2E24] rounded-3xl p-5 w-full max-w-xs text-center shadow-2xl">
+        <h3 id="confirm-title" class="text-lg font-extrabold text-white mb-2">تأكيد الحذف</h3>
+        <p id="confirm-message" class="text-sm text-mutedText mb-5">هل أنت متأكد من حذف هذا المشترك؟</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-[#2A1E15] text-white font-bold text-sm">إلغاء</button>
+          <button id="confirm-ok-btn" class="py-2.5 rounded-xl bg-danger text-white font-bold text-sm">حذف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================
+    // Storage Keys & Initial Default State
+    // =========================================
+    const STORAGE_KEY = 'ypower_gym_data_v1';
+    const LANG_KEY = 'ypower_gym_lang_v1';
+
+    const I18N = {
+      ar: {
+        dir: 'rtl',
+        nav_home: 'الرئيسية',
+        nav_members: 'الأعضاء',
+        nav_scan: 'مسح',
+        nav_settings: 'الإعدادات',
+        stat_active: 'المشتركون',
+        stat_expired: 'غير المشتركين',
+        stat_today: 'حضور اليوم (حصص)',
+        stat_credit: 'عليهم كريدي',
+        expiring_bar: 'ينتهي اشتراكهم قريبا',
+        btn_new_member: 'تسجيل عضو جديد',
+        search_placeholder: 'ابحث بالاسم أو رقم الهاتف...',
+        filter_all: 'الكل',
+        filter_active: 'نشط',
+        filter_expiring: 'ينتهي قريباً',
+        filter_expired: 'غير مشتركين',
+        filter_credit: 'كريدي',
+        title_all: 'جميع الأعضاء',
+        title_active: 'المشتركون',
+        title_expiring: 'ينتهي اشتراكهم قريباً',
+        title_expired: 'غير المشتركين',
+        title_credit: 'عليهم كريدي',
+        empty_members_title: 'لا يوجد أعضاء مطابقون',
+        empty_members_sub: 'أضف عضواً جديداً أو غيّر كلمة البحث',
+        sub_30_label: '30 يوما',
+        sub_16_label: '16 حصة',
+        frozen_label: 'مجمد',
+        expired_badge: 'منتهي',
+        pay_paid: 'تم الدفع',
+        pay_unpaid: 'لم يدفع',
+        pay_credit: 'كريدي',
+        currency: 'دج',
+        sessions_used_label: 'الحصص المستهلكة',
+        qr_scan_hint: 'امسح هذا الرمز لخصم حصة تلقائياً',
+        btn_download_qr: 'تحميل QR',
+        btn_share_qr: 'مشاركة QR',
+        btn_deduct_now: 'خصم حصة الآن (+1|16)',
+        session_log_title: 'سجل الحصص المخصومة',
+        btn_renew: 'إعادة الاشتراك',
+        settings_title: 'الإعدادات',
+        lang_title: 'لغة التطبيق',
+        notif_title: 'إشعارات انتهاء الاشتراك',
+        btn_enable_notif: 'تفعيل الإشعارات',
+        btn_test_notif: 'تجربة إشعار',
+        toast_lang: 'تم تغيير اللغة إلى العربية',
+        toast_qr_downloaded: 'تم تحميل صورة QR بنجاح',
+        toast_qr_shared: 'تم فتح خيارات مشاركة QR',
+        completed_title: 'اكتملت الحصص (16|16)!',
+        deduct_success: 'تم خصم حصة بنجاح ✓',
+      },
+      fr: {
+        dir: 'ltr',
+        nav_home: 'Accueil',
+        nav_members: 'Membres',
+        nav_scan: 'Scanner',
+        nav_settings: 'Paramètres',
+        stat_active: 'Actifs',
+        stat_expired: 'Expirés',
+        stat_today: "Présences d'aujourd'hui",
+        stat_credit: 'À crédit',
+        expiring_bar: 'Expirent bientôt',
+        btn_new_member: 'Nouveau membre',
+        search_placeholder: 'Rechercher par nom ou téléphone...',
+        filter_all: 'Tous',
+        filter_active: 'Actifs',
+        filter_expiring: 'Bientôt expiré',
+        filter_expired: 'Expirés',
+        filter_credit: 'Crédit',
+        title_all: 'Tous les membres',
+        title_active: 'Membres actifs',
+        title_expiring: 'Expirent bientôt',
+        title_expired: 'Membres expirés',
+        title_credit: 'Membres à crédit',
+        empty_members_title: 'Aucun membre trouvé',
+        empty_members_sub: 'Ajoutez un membre ou changez la recherche',
+        sub_30_label: '30 jours',
+        sub_16_label: '16 séances',
+        frozen_label: 'Gelé',
+        expired_badge: 'Expiré',
+        pay_paid: 'Payé',
+        pay_unpaid: 'Non payé',
+        pay_credit: 'Crédit',
+        currency: 'DA',
+        sessions_used_label: 'Séances utilisées',
+        qr_scan_hint: 'Scannez ce code pour déduire une séance',
+        btn_download_qr: 'Télécharger QR',
+        btn_share_qr: 'Partager QR',
+        btn_deduct_now: 'Déduire une séance (+1|16)',
+        session_log_title: 'Historique des séances',
+        btn_renew: 'Renouveler',
+        settings_title: 'Paramètres',
+        lang_title: "Langue de l'application",
+        notif_title: "Notifications d'expiration",
+        btn_enable_notif: 'Activer',
+        btn_test_notif: 'Tester',
+        toast_lang: 'Langue changée en Français',
+        toast_qr_downloaded: 'Image QR téléchargée avec succès',
+        toast_qr_shared: 'Options de partage QR ouvertes',
+        completed_title: 'Séances terminées (16|16) !',
+        deduct_success: 'Séance déduite avec succès ✓',
+      },
+      en: {
+        dir: 'ltr',
+        nav_home: 'Home',
+        nav_members: 'Members',
+        nav_scan: 'Scan',
+        nav_settings: 'Settings',
+        stat_active: 'Active',
+        stat_expired: 'Expired',
+        stat_today: "Today's Check-ins",
+        stat_credit: 'On Credit',
+        expiring_bar: 'Expiring Soon',
+        btn_new_member: 'New Member',
+        search_placeholder: 'Search by name or phone...',
+        filter_all: 'All',
+        filter_active: 'Active',
+        filter_expiring: 'Expiring Soon',
+        filter_expired: 'Expired',
+        filter_credit: 'Credit',
+        title_all: 'All Members',
+        title_active: 'Active Members',
+        title_expiring: 'Expiring Soon',
+        title_expired: 'Expired Members',
+        title_credit: 'On Credit',
+        empty_members_title: 'No matching members',
+        empty_members_sub: 'Add a member or try a different search',
+        sub_30_label: '30 Days',
+        sub_16_label: '16 Sessions',
+        frozen_label: 'Frozen',
+        expired_badge: 'Expired',
+        pay_paid: 'Paid',
+        pay_unpaid: 'Unpaid',
+        pay_credit: 'Credit',
+        currency: 'DZD',
+        sessions_used_label: 'Sessions Used',
+        qr_scan_hint: 'Scan this code to deduct a session automatically',
+        btn_download_qr: 'Download QR',
+        btn_share_qr: 'Share QR',
+        btn_deduct_now: 'Deduct Session (+1|16)',
+        session_log_title: 'Deducted Sessions Log',
+        btn_renew: 'Renew Subscription',
+        settings_title: 'Settings',
+        lang_title: 'App Language',
+        notif_title: 'Expiry Notifications',
+        btn_enable_notif: 'Enable',
+        btn_test_notif: 'Test',
+        toast_lang: 'Language switched to English',
+        toast_qr_downloaded: 'QR image downloaded successfully',
+        toast_qr_shared: 'QR share options opened',
+        completed_title: 'All 16 sessions completed (16|16)!',
+        deduct_success: 'Session deducted successfully ✓',
+      },
+    };
+
+    let currentLang = localStorage.getItem(LANG_KEY) || 'ar';
+    let lastScannedMemberId = null;
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+    }
+
+    function applyLanguage() {
+      const dict = I18N[currentLang] || I18N.ar;
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = dict.dir;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.setAttribute('placeholder', dict[key]);
+      });
+
+      const navLabels = {
+        home: dict.nav_home,
+        members: dict.nav_members,
+        scan: dict.nav_scan,
+        settings: dict.nav_settings,
+      };
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const labelSpan = btn.querySelector('span');
+        if (labelSpan && navLabels[btn.dataset.tab]) {
+          labelSpan.textContent = navLabels[btn.dataset.tab];
+        }
+      });
+
+      ['ar', 'fr', 'en'].forEach(code => {
+        const btn = document.getElementById(`lang-btn-${code}`);
+        if (!btn) return;
+        btn.className = code === currentLang
+          ? 'py-2.5 rounded-xl font-bold text-sm bg-accent text-white border border-accent transition'
+          : 'py-2.5 rounded-xl font-bold text-sm bg-[#140F0C] text-white/80 border border-[#4A382B] transition';
+      });
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      applyLanguage();
+      renderMembersList();
+      renderHome();
+      showToast(t('toast_lang'));
+    }
+
+    function getSessionsUsed(m) {
+      const total = m.sessionsTotal || 16;
+      return Math.max(0, Math.min(total, total - (m.sessionsRemaining || 0)));
+    }
+
+    function getDefaultData() {
+      const now = Date.now();
+      return {
+        settings: {
+          price30: 2500,
+          price16: 2200,
+        },
+        attendance: {
+          date: getTodayKey(),
+          count: 12,
+        },
+        notifiedExpiredIds: [],
+        members: [
+          {
+            id: 'YP-1001',
+            firstName: 'أمين',
+            lastName: 'حداد',
+            phone: '0550 00 00 00',
+            photo: '',
+            subType: '30days',
+            price: 2500,
+            payStatus: 'paid',
+            creditAmount: 0,
+            startDate: now - 2 * 24 * 60 * 60 * 1000,
+            endDate: now + 28 * 24 * 60 * 60 * 1000,
+            sessionsTotal: 16,
+            sessionsRemaining: 16,
+            frozen: false,
+            frozenRemainingMs: 0,
+            history: [
+              { date: formatDateOnly(now - 2 * 24 * 60 * 60 * 1000), amount: 2500, type: '30 يوما' },
+              { date: formatDateOnly(now - 32 * 24 * 60 * 60 * 1000), amount: 2500, type: '30 يوما' },
+            ],
+          },
+          {
+            id: 'YP-1002',
+            firstName: 'أحمد',
+            lastName: 'بن علي',
+            phone: '0661 11 22 33',
+            photo: '',
+            subType: '16sessions',
+            price: 2200,
+            payStatus: 'unpaid',
+            creditAmount: 0,
+            startDate: now - 5 * 24 * 60 * 60 * 1000,
+            endDate: now + 25 * 24 * 60 * 60 * 1000,
+            sessionsTotal: 16,
+            sessionsRemaining: 11,
+            frozen: false,
+            frozenRemainingMs: 0,
+            sessionLogs: [
+              { step: '5|16', time: formatDateTime(now - 1 * 24 * 60 * 60 * 1000) },
+              { step: '4|16', time: formatDateTime(now - 2 * 24 * 60 * 60 * 1000) },
+            ],
+            history: [
+              { date: formatDateOnly(now - 5 * 24 * 60 * 60 * 1000), amount: 0, type: '16 حصة' },
+            ],
+          },
+          {
+            id: 'YP-1003',
+            firstName: 'كريم',
+            lastName: 'زيان',
+            phone: '0770 44 55 66',
+            photo: '',
+            subType: '30days',
+            price: 2500,
+            payStatus: 'credit',
+            creditAmount: 500,
+            startDate: now - 28 * 24 * 60 * 60 * 1000,
+            endDate: now + 2 * 24 * 60 * 60 * 1000,
+            sessionsTotal: 16,
+            sessionsRemaining: 16,
+            frozen: false,
+            frozenRemainingMs: 0,
+            history: [
+              { date: formatDateOnly(now - 28 * 24 * 60 * 60 * 1000), amount: 2000, type: '30 يوما' },
+            ],
+          },
+        ],
+      };
+    }
+
+    let appData = loadData();
+    let currentMemberId = null;
+    let editingMemberId = null;
+    let currentFilter = 'all';
+    let selectedSubType = '30days';
+    let selectedPayStatus = 'paid';
+    let uploadedPhotoBase64 = '';
+    let html5QrScanner = null;
+    let countdownInterval = null;
+    let expiryCheckInterval = null;
+
+    // =========================================
+    // Helper Functions
+    // =========================================
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seed = getDefaultData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+          return seed;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed.attendance?.date !== getTodayKey()) {
+          parsed.attendance = { date: getTodayKey(), count: 0 };
+        }
+        return parsed;
+      } catch (e) {
+        return getDefaultData();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('تعذر حفظ البيانات محلياً');
+      }
+    }
+
+    function formatDateOnly(ts) {
+      const d = new Date(ts);
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      return `${formatDateOnly(ts)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function isMemberActive(m) {
+      if (m.subType === '30days') {
+        if (m.frozen) return m.frozenRemainingMs > 0;
+        return m.endDate > Date.now();
+      }
+      return m.sessionsRemaining > 0;
+    }
+
+    function isExpiringSoon(m) {
+      if (m.subType === '30days') {
+        if (m.frozen) return false;
+        const diff = m.endDate - Date.now();
+        return diff > 0 && diff <= 3 * 24 * 60 * 60 * 1000;
+      }
+      return m.sessionsRemaining > 0 && m.sessionsRemaining <= 3;
+    }
+
+    function getInitials(m) {
+      const f = (m.firstName || '').trim().charAt(0);
+      const l = (m.lastName || '').trim().charAt(0);
+      return `${f}${l}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    // =========================================
+    // Navigation & Tabs
+    // =========================================
+    function switchTab(tab) {
+      if (tab !== 'scan') stopQrScanner();
+
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const screenEl = document.getElementById(`screen-${tab}`);
+      if (screenEl) screenEl.classList.add('active');
+
+      // Update contextual dark gym background per screen
+      const bgLayer = document.getElementById('app-bg-layer');
+      if (bgLayer) {
+        bgLayer.className = `bg-ctx-${tab}`;
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-accent', isActive);
+        btn.classList.toggle('text-[#8E867F]', !isActive);
+      });
+
+      if (tab === 'home') renderHome();
+      if (tab === 'members') renderMembersList();
+      if (tab === 'scan') renderQuickSessionMembers();
+      if (tab === 'settings') renderSettings();
+
+      document.getElementById('main-content').scrollTop = 0;
+    }
+
+    function openMembersFiltered(filter) {
+      currentFilter = filter;
+      switchTab('members');
+    }
+
+    // =========================================
+    // 1. Render Home Screen
+    // =========================================
+    function renderHome() {
+      const members = appData.members;
+      const activeCount = members.filter(isMemberActive).length;
+      const expiredCount = members.length - activeCount;
+      const creditCount = members.filter(m => m.payStatus === 'credit' || m.payStatus === 'unpaid').length;
+      const expiringCount = members.filter(isExpiringSoon).length;
+
+      document.getElementById('stat-active').textContent = activeCount;
+      document.getElementById('stat-expired').textContent = expiredCount;
+      document.getElementById('stat-today').textContent = appData.attendance.count || 0;
+      document.getElementById('stat-credit').textContent = creditCount;
+      document.getElementById('stat-expiring').textContent = expiringCount;
+    }
+
+    // =========================================
+    // 2. Render Members List
+    // =========================================
+    function toggleSearch() {
+      const box = document.getElementById('search-container');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('member-search-input').focus();
+      }
+    }
+
+    function setMemberFilter(filter) {
+      currentFilter = filter;
+      renderMembersList();
+    }
+
+    function renderMembersList() {
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const active = btn.dataset.filter === currentFilter;
+        btn.className = active
+          ? 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-accent text-white transition'
+          : 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-cardBg text-mutedText border border-[#2C221A] transition';
+      });
+
+      const query = (document.getElementById('member-search-input').value || '').trim().toLowerCase();
+      let list = appData.members.filter(m => {
+        const fullName = `${m.firstName} ${m.lastName}`.toLowerCase();
+        const matchesQuery = !query || fullName.includes(query) || (m.phone || '').includes(query);
+        if (!matchesQuery) return false;
+        if (currentFilter === 'active') return isMemberActive(m);
+        if (currentFilter === 'expired') return !isMemberActive(m);
+        if (currentFilter === 'expiring') return isExpiringSoon(m);
+        if (currentFilter === 'credit') return m.payStatus === 'credit' || m.payStatus === 'unpaid';
+        return true;
+      });
+      document.getElementById('members-header-title').textContent = t(`title_${currentFilter}`) || t('title_all');
+      document.getElementById('members-header-count').textContent = list.length;
+      const container = document.getElementById('members-list');
+      const emptyEl = document.getElementById('members-empty');
+      container.innerHTML = '';
+
+      if (list.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      list.forEach(m => {
+        const active = isMemberActive(m);
+        const subText = m.subType === '30days'
+          ? (m.frozen ? `${t('sub_30_label')} (${t('frozen_label')})` : active ? t('sub_30_label') : t('expired_badge'))
+          : `${getSessionsUsed(m)}|${m.sessionsTotal || 16} · ${t('sub_16_label')}`;
+
+        let payText = t('pay_paid');
+        if (m.payStatus === 'unpaid') payText = t('pay_unpaid');
+        if (m.payStatus === 'credit') payText = `${t('pay_credit')} ${m.creditAmount || 0} ${t('currency')}`;
+
+        const avatarHtml = m.photo
+          ? `<img src="${m.photo}" alt="${m.firstName}" class="w-14 h-14 rounded-full object-cover border-2 border-accent/60 shrink-0" />`
+          : `<div class="w-14 h-14 rounded-full bg-accent flex items-center justify-center text-white font-extrabold text-lg shrink-0">${getInitials(m)}</div>`;
+
+        const card = document.createElement('button');
+        card.onclick = () => openMemberDetails(m.id);
+        card.className = 'w-full bg-cardBg hover:bg-cardHover active:scale-[0.98] transition rounded-2xl p-3.5 border border-[#2C221A] flex items-center gap-3.5 text-right';
+        card.innerHTML = `
+          ${avatarHtml}
+          <div class="flex-1 min-w-0">
+            <div class="text-lg font-bold text-white truncate">${m.firstName} ${m.lastName}</div>
+            <div class="text-xs text-mutedText font-semibold mt-0.5 truncate">${subText} · ${payText}</div>
+          </div>
+          ${!active ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-danger/20 text-[#FCA5A5]">${t('expired_badge')}</span>` : ''}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================
+    // 3. New / Edit Member Form
+    // =========================================
+    function openNewMemberForm() {
+      editingMemberId = null;
+      uploadedPhotoBase64 = '';
+      document.getElementById('form-screen-title').textContent = 'عضو جديد';
+      document.getElementById('member-form').reset();
+      document.getElementById('photo-preview-img').classList.add('hidden');
+      document.getElementById('photo-placeholder-icon').classList.remove('hidden');
+      selectSubType('30days');
+      selectPayStatus('paid');
+      switchTab('new-member');
+    }
+
+    function editCurrentMember() {
+      const m = appData.members.find(x => x.id === currentMemberId);
+      if (!m) return;
+      editingMemberId = m.id;
+      uploadedPhotoBase64 = m.photo || '';
+      document.getElementById('form-screen-title').textContent = 'تعديل المشترك';
+      document.getElementById('input-first-name').value = m.firstName;
+      document.getElementById('input-last-name').value = m.lastName;
+      document.getElementById('input-phone').value = m.phone;
+      document.getElementById('input-price').value = m.price;
+      document.getElementById('input-credit-amount').value = m.creditAmount || '';
+
+      if (m.photo) {
+        document.getElementById('photo-preview-img').src = m.photo;
+        document.getElementById('photo-preview-img').classList.remove('hidden');
+        document.getElementById('photo-placeholder-icon').classList.add('hidden');
+      } else {
+        document.getElementById('photo-preview-img').classList.add('hidden');
+        document.getElementById('photo-placeholder-icon').classList.remove('hidden');
+      }
+
+      selectSubType(m.subType, true);
+      selectPayStatus(m.payStatus);
+      switchTab('new-member');
+    }
+
+    function cancelMemberForm() {
+      if (editingMemberId) {
+        openMemberDetails(editingMemberId);
+      } else {
+        switchTab('home');
+      }
+    }
+
+    function selectSubType(type, keepPrice = false) {
+      selectedSubType = type;
+      const b30 = document.getElementById('btn-type-30days');
+      const b16 = document.getElementById('btn-type-16sessions');
+      if (type === '30days') {
+        b30.className = 'py-3.5 rounded-2xl font-bold text-base bg-accent text-white border-2 border-accent transition';
+        b16.className = 'py-3.5 rounded-2xl font-bold text-base bg-cardBg text-white border border-accent transition';
+        if (!keepPrice) document.getElementById('input-price').value = appData.settings.price30;
+      } else {
+        b16.className = 'py-3.5 rounded-2xl font-bold text-base bg-accent text-white border-2 border-accent transition';
+        b30.className = 'py-3.5 rounded-2xl font-bold text-base bg-cardBg text-white border border-accent transition';
+        if (!keepPrice) document.getElementById('input-price').value = appData.settings.price16;
+      }
+    }
+
+    function selectPayStatus(status) {
+      selectedPayStatus = status;
+      ['paid', 'unpaid', 'credit'].forEach(s => {
+        const el = document.getElementById(`btn-pay-${s}`);
+        el.className = s === status
+          ? 'py-3 rounded-2xl font-bold text-sm bg-accent text-white border border-accent transition'
+          : 'py-3 rounded-2xl font-bold text-sm bg-cardBg text-white border border-accent transition';
+      });
+      document.getElementById('credit-amount-wrapper').classList.toggle('hidden', status !== 'credit');
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        uploadedPhotoBase64 = e.target.result;
+        document.getElementById('photo-preview-img').src = uploadedPhotoBase64;
+        document.getElementById('photo-preview-img').classList.remove('hidden');
+        document.getElementById('photo-placeholder-icon').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSaveMember(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('input-first-name').value.trim();
+      const lastName = document.getElementById('input-last-name').value.trim();
+      const phone = document.getElementById('input-phone').value.trim();
+      const price = Number(document.getElementById('input-price').value) || 0;
+      const creditAmount = selectedPayStatus === 'credit'
+        ? (Number(document.getElementById('input-credit-amount').value) || 0)
+        : 0;
+
+      if (editingMemberId) {
+        const idx = appData.members.findIndex(m => m.id === editingMemberId);
+        if (idx !== -1) {
+          appData.members[idx] = {
+            ...appData.members[idx],
+            firstName,
+            lastName,
+            phone,
+            photo: uploadedPhotoBase64,
+            subType: selectedSubType,
+            price,
+            payStatus: selectedPayStatus,
+            creditAmount,
+          };
+          saveData();
+          showToast('تم تعديل بيانات العضو بنجاح');
+          openMemberDetails(editingMemberId);
+          return;
+        }
+      }
+
+      const now = Date.now();
+      const newId = `YP-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newMember = {
+        id: newId,
+        firstName,
+        lastName,
+        phone,
+        photo: uploadedPhotoBase64,
+        subType: selectedSubType,
+        price,
+        payStatus: selectedPayStatus,
+        creditAmount,
+        startDate: now,
+        endDate: now + 30 * 24 * 60 * 60 * 1000,
+        sessionsTotal: 16,
+        sessionsRemaining: 16,
+        frozen: false,
+        frozenRemainingMs: 0,
+        history: [
+          {
+            date: formatDateOnly(now),
+            amount: price - creditAmount,
+            type: selectedSubType === '30days' ? '30 يوما' : '16 حصة',
+          },
+        ],
+      };
+
+      appData.members.unshift(newMember);
+      saveData();
+      showToast('تم تسجيل العضو الجديد بنجاح');
+      openMemberDetails(newId);
+    }
+
+    // =========================================
+    // 4. Member Details Screen
+    // =========================================
+    function openMemberDetails(id) {
+      const m = appData.members.find(x => x.id === id);
+      if (!m) return;
+      currentMemberId = id;
+
+      // Avatar
+      const avEl = document.getElementById('detail-avatar');
+      avEl.innerHTML = m.photo
+        ? `<img src="${m.photo}" alt="${m.firstName}" class="w-full h-full object-cover" />`
+        : `<div class="w-full h-full bg-[#4E6E81] flex items-center justify-center text-white font-extrabold text-3xl">${getInitials(m)}</div>`;
+
+      document.getElementById('detail-name').textContent = `${m.firstName} ${m.lastName}`;
+      document.getElementById('detail-phone').textContent = m.phone;
+      document.getElementById('detail-frozen-badge').classList.toggle('hidden', !m.frozen);
+      document.getElementById('btn-freeze-member').textContent = m.frozen ? 'استئناف' : 'تجميد';
+
+      const active = isMemberActive(m);
+      const statusEl = document.getElementById('detail-status-text');
+      if (m.subType === '30days') {
+        statusEl.textContent = m.frozen ? 'اشتراك مجمد · 30 يوما' : active ? 'مشترك · 30 يوما' : 'انتهى الاشتراك · 30 يوما';
+      } else {
+        statusEl.textContent = active ? `مشترك · ${m.sessionsRemaining} من ${m.sessionsTotal} حصة` : 'انتهت الحصص (0 / 16)';
+      }
+      statusEl.className = active ? 'text-sm font-bold text-paid mt-1' : 'text-sm font-bold text-danger mt-1';
+
+      // Payment Badge
+      document.getElementById('detail-price').textContent = m.price;
+      const payEl = document.getElementById('detail-payment-badge');
+      if (m.payStatus === 'paid') {
+        payEl.textContent = 'تم الدفع';
+        payEl.className = 'font-extrabold text-sm text-paid';
+      } else if (m.payStatus === 'unpaid') {
+        payEl.textContent = 'لم يدفع';
+        payEl.className = 'font-extrabold text-sm text-danger';
+      } else {
+        payEl.textContent = `كريدي ${m.creditAmount || 0} دج`;
+        payEl.className = 'font-extrabold text-sm text-accent';
+      }
+
+      // Subscription History
+      const histEl = document.getElementById('detail-history-list');
+      histEl.innerHTML = (m.history || []).map(h => `
+        <div class="flex items-center justify-between text-white/90">
+          <span class="tabular-nums">${h.date}</span>
+          <span class="font-bold tabular-nums">${h.amount} دج</span>
+        </div>
+      `).join('');
+
+      // Toggle Timer vs 16 Sessions
+      if (m.subType === '30days') {
+        document.getElementById('detail-timer-section').classList.remove('hidden');
+        document.getElementById('detail-sessions-section').classList.add('hidden');
+        document.getElementById('detail-start-date').textContent = formatDateTime(m.startDate);
+        document.getElementById('detail-end-date').textContent = formatDateTime(m.endDate);
+        updateLiveCountdown();
+      } else {
+        document.getElementById('detail-timer-section').classList.add('hidden');
+        document.getElementById('detail-sessions-section').classList.remove('hidden');
+        const used = getSessionsUsed(m);
+        const total = m.sessionsTotal || 16;
+        document.getElementById('detail-sessions-used').textContent = used;
+        document.getElementById('qr-card-name').textContent = `${m.firstName} ${m.lastName}`;
+        document.getElementById('qr-card-progress').textContent = `${used}|${total}`;
+        const miniAv = document.getElementById('qr-card-mini-avatar');
+        miniAv.innerHTML = m.photo
+          ? `<img src="${m.photo}" alt="${m.firstName}" class="w-full h-full object-cover" />`
+          : getInitials(m);
+
+        const pct = Math.max(0, Math.min(100, (used / total) * 100));
+        document.getElementById('detail-sessions-bar').style.width = `${pct}%`;
+        renderMemberQR(m.id);
+
+        // Render session attendance log
+        const logWrap = document.getElementById('detail-session-log-wrap');
+        const logEl = document.getElementById('detail-session-log');
+        const logs = m.sessionLogs || [];
+        if (logs.length > 0) {
+          logWrap.classList.remove('hidden');
+          logEl.innerHTML = logs.map(l => `
+            <div class="flex items-center justify-between text-white/85 bg-[#140F0C] px-2.5 py-1.5 rounded-lg">
+              <span class="font-bold text-accent tabular-nums" dir="ltr">${l.step}</span>
+              <span class="tabular-nums text-white/70" dir="ltr">${l.time}</span>
+            </div>
+          `).join('');
+        } else {
+          logWrap.classList.add('hidden');
+        }
+      }
+
+      switchTab('details');
+    }
+
+    function updateLiveCountdown() {
+      const m = appData.members.find(x => x.id === currentMemberId);
+      if (!m || m.subType !== '30days') return;
+      const diff = m.frozen ? Math.max(0, m.frozenRemainingMs) : Math.max(0, m.endDate - Date.now());
+      const days = Math.floor(diff / (24 * 3600 * 1000));
+      const hours = Math.floor((diff % (24 * 3600 * 1000)) / (3600 * 1000));
+      const minutes = Math.floor((diff % (3600 * 1000)) / (60 * 1000));
+      const seconds = Math.floor((diff % (60 * 1000)) / 1000);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    function renderMemberQR(memberId) {
+      const qrContainer = document.getElementById('member-qr-code');
+      qrContainer.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrContainer, {
+          text: memberId,
+          width: 150,
+          height: 150,
+          colorDark: '#0F0C0A',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+      } else {
+        qrContainer.innerHTML = `<div class="p-4 text-black font-bold text-sm">${memberId}</div>`;
+      }
+    }
+
+    function deductSessionById(id) {
+      const m = appData.members.find(x => x.id === id);
+      if (!m) {
+        showToast('لم يتم العثور على هذا العضو');
+        return false;
+      }
+      if (m.subType !== '16sessions') {
+        showToast(`${m.firstName} مشترك باقة 30 يوماً`);
+        return false;
+      }
+      if (m.sessionsRemaining <= 0) {
+        showToast(`لا توجد حصص متبقية للعضو ${m.firstName} (16|16)`);
+        return false;
+      }
+      m.sessionsRemaining -= 1;
+      const used = getSessionsUsed(m);
+      const total = m.sessionsTotal || 16;
+      if (!Array.isArray(m.sessionLogs)) m.sessionLogs = [];
+      m.sessionLogs.unshift({
+        step: `${used}|${total}`,
+        time: formatDateTime(Date.now()),
+      });
+
+      appData.attendance.count = (appData.attendance.count || 0) + 1;
+
+      if (m.sessionsRemaining === 0) {
+        fireBrowserNotification('Y POWER', `العضو ${m.firstName} ${m.lastName} اكتملت حصصه (16|16) وتم نقله إلى غير المشتركين`);
+      }
+
+      saveData();
+      playBeep();
+      return m;
+    }
+
+    function deductSessionForCurrent() {
+      const m = deductSessionById(currentMemberId);
+      if (m) {
+        const used = getSessionsUsed(m);
+        if (used >= (m.sessionsTotal || 16)) {
+          showToast(`اكتملت حصص ${m.firstName} (16|16) وتم نقله إلى غير المشتركين`);
+        } else {
+          showToast(`تم خصم حصة! التقدم: ${used}|16`);
+        }
+        openMemberDetails(m.id);
+      }
+    }
+
+    function buildMemberQRCardCanvas(m) {
+      return new Promise(resolve => {
+        const qrImg = document.querySelector('#member-qr-code img') || document.querySelector('#member-qr-code canvas');
+        const canvas = document.createElement('canvas');
+        canvas.width = 600;
+        canvas.height = 760;
+        const ctx = canvas.getContext('2d');
+
+        // Dark charcoal background
+        ctx.fillStyle = '#14100D';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Orange border
+        ctx.strokeStyle = '#FF5500';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+        // Brand title
+        ctx.fillStyle = '#FF5500';
+        ctx.font = 'bold 46px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Y POWER GYM', canvas.width / 2, 100);
+
+        // Member Name
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 34px Cairo, sans-serif';
+        ctx.fillText(`${m.firstName} ${m.lastName}`, canvas.width / 2, 160);
+
+        // Sessions badge
+        const used = getSessionsUsed(m);
+        ctx.fillStyle = '#A89F96';
+        ctx.font = 'bold 26px Inter, sans-serif';
+        ctx.fillText(`${m.id}  •  ${used}|${m.sessionsTotal || 16}`, canvas.width / 2, 208);
+
+        // White QR card box
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(120, 250, 360, 360);
+
+        if (qrImg) {
+          ctx.drawImage(qrImg, 145, 275, 310, 310);
+        }
+
+        ctx.fillStyle = '#FF5500';
+        ctx.font = 'bold 22px Cairo, sans-serif';
+        ctx.fillText('امسح الكود عند الدخول لخصم الحصة', canvas.width / 2, 680);
+
+        resolve(canvas);
+      });
+    }
+
+    async function downloadMemberQR() {
+      const m = appData.members.find(x => x.id === currentMemberId);
+      if (!m) return;
+      const canvas = await buildMemberQRCardCanvas(m);
+      const link = document.createElement('a');
+      link.download = `YPOWER_QR_${m.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(t('toast_qr_downloaded'));
+    }
+
+    async function shareMemberQR() {
+      const m = appData.members.find(x => x.id === currentMemberId);
+      if (!m) return;
+      const textMsg = `Y POWER GYM - بطاقة الدخول الخاصة بـ ${m.firstName} ${m.lastName} (الكود: ${m.id} | الحصص: ${getSessionsUsed(m)}|${m.sessionsTotal || 16})`;
+      try {
+        const canvas = await buildMemberQRCardCanvas(m);
+        canvas.toBlob(async blob => {
+          const file = new File([blob], `YPOWER_QR_${m.id}.png`, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: 'Y POWER QR', text: textMsg, files: [file] });
+            showToast(t('toast_qr_shared'));
+          } else {
+            window.open(`https://t.me/share/url?url=${encodeURIComponent('https://ypower.app')}&text=${encodeURIComponent(textMsg)}`, '_blank');
+            showToast(t('toast_qr_shared'));
+          }
+        });
+      } catch (e) {
+        window.open(`https://wa.me/?text=${encodeURIComponent(textMsg)}`, '_blank');
+      }
+    }
+
+    function renewCurrentMember() {
+      const m = appData.members.find(x => x.id === currentMemberId);
+      if (!m) return;
+      const now = Date.now();
+      m.startDate = now;
+      m.endDate = now + 30 * 24 * 60 * 60 * 1000;
+      m.sessionsRemaining = m.sessionsTotal;
+      m.frozen = false;
+      m.frozenRemainingMs = 0;
+      m.payStatus = 'paid';
+      m.creditAmount = 0;
+      appData.notifiedExpiredIds = (appData.notifiedExpiredIds || []).filter(x => x !== m.id);
+      m.history.unshift({
+        date: formatDateOnly(now),
+        amount: m.price,
+        type: m.subType === '30days' ? '30 يوما' : '16 حصة',
+      });
+      saveData();
+      playBeep();
+      showToast('تم تجديد الاشتراك بنجاح');
+      openMemberDetails(m.id);
+    }
+
+    function toggleFreezeCurrent() {
+      const m = appData.members.find(x => x.id === currentMemberId);
+      if (!m || m.subType !== '30days') {
+        showToast('التجميد متاح لاشتراك 30 يوماً');
+        return;
+      }
+      if (!m.frozen) {
+        m.frozen = true;
+        m.frozenRemainingMs = Math.max(0, m.endDate - Date.now());
+        showToast('تم تجميد الاشتراك');
+      } else {
+        m.frozen = false;
+        m.endDate = Date.now() + m.frozenRemainingMs;
+        showToast('تم استئناف الاشتراك');
+      }
+      saveData();
+      openMemberDetails(m.id);
+    }
+
+    function openWhatsAppCurrent() {
+      const m = appData.members.find(x => x.id === currentMemberId);
+      if (!m) return;
+      let cleanPhone = (m.phone || '').replace(/\D/g, '');
+      if (cleanPhone.startsWith('0')) cleanPhone = '213' + cleanPhone.slice(1);
+      const msg = m.subType === '30days'
+        ? `مرحباً ${m.firstName}، تذكير من صالة Y POWER بخصوص اشتراكك (30 يوماً) الذي ينتهي في ${formatDateOnly(m.endDate)}.`
+        : `مرحباً ${m.firstName}، تذكير من صالة Y POWER: تبقى لك ${m.sessionsRemaining} حصة من أصل 16.`;
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function confirmDeleteCurrent() {
+      const m = appData.members.find(x => x.id === currentMemberId);
+      if (!m) return;
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = 'حذف المشترك';
+      document.getElementById('confirm-message').textContent = `هل أنت متأكد من حذف "${m.firstName} ${m.lastName}" نهائياً؟`;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        appData.members = appData.members.filter(x => x.id !== m.id);
+        saveData();
+        closeConfirmModal();
+        showToast('تم حذف المشترك');
+        switchTab('members');
+      };
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================
+    // 5. QR Scanner Screen
+    // =========================================
+    function renderQuickSessionMembers() {
+      const container = document.getElementById('quick-session-members');
+      const sessionMembers = appData.members.filter(m => m.subType === '16sessions');
+      if (sessionMembers.length === 0) {
+        container.innerHTML = '<div class="text-xs text-mutedText">لا يوجد أعضاء بباقة 16 حصة حالياً.</div>';
+        return;
+      }
+      container.innerHTML = sessionMembers.map(m => `
+        <button onclick="processScannedCode('${m.id}')" class="w-full bg-[#140F0C] hover:bg-[#261D16] border border-[#3B2E24] rounded-xl px-3.5 py-2.5 flex items-center justify-between text-right transition">
+          <div>
+            <div class="text-sm font-bold text-white">${m.firstName} ${m.lastName}</div>
+            <div class="text-[11px] text-mutedText tabular-nums">${m.id} · المتبقي: ${m.sessionsRemaining}/16</div>
+          </div>
+          <span class="text-xs font-bold text-accent bg-accent/15 px-2.5 py-1 rounded-lg">خصم -1</span>
+        </button>
+      `).join('');
+    }
+
+    function processScannedCode(code) {
+      const clean = (code || '').trim().toUpperCase();
+      const m = deductSessionById(clean);
+      const card = document.getElementById('scan-result-card');
+      if (m) {
+        lastScannedMemberId = m.id;
+        const used = getSessionsUsed(m);
+        const total = m.sessionsTotal || 16;
+        const finished = m.sessionsRemaining === 0;
+
+        card.classList.remove('hidden');
+        card.className = finished
+          ? 'bg-[#2B1414]/95 border border-danger rounded-2xl p-4 mb-4 text-center shadow-lg'
+          : 'bg-[#132419]/95 border border-paid rounded-2xl p-4 mb-4 text-center shadow-lg';
+
+        const avEl = document.getElementById('scan-result-avatar');
+        avEl.innerHTML = m.photo
+          ? `<img src="${m.photo}" alt="${m.firstName}" class="w-full h-full object-cover" />`
+          : getInitials(m);
+
+        document.getElementById('scan-result-title').textContent = finished ? t('completed_title') : t('deduct_success');
+        document.getElementById('scan-result-title').className = finished ? 'text-[#FCA5A5] font-extrabold text-base' : 'text-paid font-extrabold text-base';
+        document.getElementById('scan-result-name').textContent = `${m.firstName} ${m.lastName}`;
+        document.getElementById('scan-result-progress').textContent = `${used}|${total}`;
+        document.getElementById('scan-result-desc').textContent = finished
+          ? 'تم نقل العضو تلقائياً إلى قسم غير المشتركين وإرسال إشعار.'
+          : `حضور اليوم: ${appData.attendance.count}`;
+
+        const histEl = document.getElementById('scan-result-history');
+        histEl.innerHTML = (m.sessionLogs || []).slice(0, 5).map(l => `
+          <div class="flex items-center justify-between px-1">
+            <span class="font-bold text-accent" dir="ltr">${l.step}</span>
+            <span dir="ltr">${l.time}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('scan-result-renew-btn').classList.toggle('hidden', !finished);
+        renderQuickSessionMembers();
+        renderHome();
+      }
+    }
+
+    function openRenewFromScan() {
+      if (lastScannedMemberId) {
+        openMemberDetails(lastScannedMemberId);
+      }
+    }
+
+    function handleManualCode() {
+      const val = document.getElementById('manual-qr-input').value;
+      if (!val.trim()) return;
+      processScannedCode(val);
+      document.getElementById('manual-qr-input').value = '';
+    }
+
+    function startQrScanner() {
+      if (typeof Html5Qrcode === 'undefined') {
+        showToast('مكتبة الكاميرا غير متاحة حالياً، استخدم الإدخال اليدوي');
+        return;
+      }
+      try {
+        if (!html5QrScanner) {
+          html5QrScanner = new Html5Qrcode('qr-reader');
+        }
+        html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 200, height: 200 } },
+          decodedText => {
+            processScannedCode(decodedText);
+            stopQrScanner();
+          },
+          () => {}
+        ).catch(() => {
+          showToast('تعذر فتح الكاميرا، تأكد من منح الصلاحية أو استخدم الخصم اليدوي');
+        });
+      } catch (e) {
+        showToast('حدث خطأ أثناء تشغيل الكاميرا');
+      }
+    }
+
+    function stopQrScanner() {
+      if (html5QrScanner && html5QrScanner.isScanning) {
+        html5QrScanner.stop().catch(() => {});
+      }
+    }
+
+    // =========================================
+    // 6. Settings & Browser Notifications
+    // =========================================
+    function renderSettings() {
+      document.getElementById('setting-price-30').value = appData.settings.price30;
+      document.getElementById('setting-price-16').value = appData.settings.price16;
+      const statusEl = document.getElementById('notif-status-text');
+      if (!('Notification' in window)) {
+        statusEl.textContent = 'هذا المتصفح لا يدعم إشعارات سطح المكتب';
+      } else if (Notification.permission === 'granted') {
+        statusEl.textContent = 'الإشعارات مفعّلة ✓';
+        statusEl.className = 'text-xs text-paid font-bold mt-2.5 text-center';
+      } else {
+        statusEl.textContent = 'الإشعارات غير مفعّلة بعد';
+        statusEl.className = 'text-xs text-mutedText mt-2.5 text-center';
+      }
+    }
+
+    function saveSettings() {
+      appData.settings.price30 = Number(document.getElementById('setting-price-30').value) || 2500;
+      appData.settings.price16 = Number(document.getElementById('setting-price-16').value) || 2200;
+      saveData();
+      showToast('تم حفظ الأسعار الافتراضية');
+    }
+
+    function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        showToast('المتصفح لا يدعم الإشعارات');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        renderSettings();
+        if (perm === 'granted') {
+          showToast('تم تفعيل الإشعارات بنجاح');
+        } else {
+          showToast('لم يتم منح صلاحية الإشعارات');
+        }
+      });
+    }
+
+    function fireBrowserNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body });
+      } else {
+        showToast(`${title}: ${body}`);
+      }
+    }
+
+    function testExpiryNotification() {
+      fireBrowserNotification('Y POWER', 'أمين حداد انتهى له الشهر (تجربة إشعار)');
+      playBeep();
+    }
+
+    function checkExpiredMemberships() {
+      const now = Date.now();
+      let changed = false;
+      appData.members.forEach(m => {
+        if (m.subType === '30days' && !m.frozen && m.endDate <= now) {
+          if (!appData.notifiedExpiredIds.includes(m.id)) {
+            fireBrowserNotification('Y POWER', `${m.firstName} ${m.lastName} انتهى له الشهر`);
+            appData.notifiedExpiredIds.push(m.id);
+            changed = true;
+          }
+        }
+      });
+      if (changed) saveData();
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ypower_backup_${getTodayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.members)) {
+            appData = parsed;
+            saveData();
+            showToast('تم استيراد البيانات بنجاح');
+            switchTab('home');
+          } else {
+            showToast('ملف غير صالح');
+          }
+        } catch (err) {
+          showToast('تعذر قراءة الملف');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================
+    // App Bootstrap
+    // =========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLanguage();
+      renderHome();
+      renderSettings();
+
+      // Update ticking countdown every second when on Details screen
+      countdownInterval = setInterval(() => {
+        if (document.getElementById('screen-details').classList.contains('active')) {
+          updateLiveCountdown();
+        }
+      }, 1000);
+
+      // Background expiry checker every 30 seconds
+      expiryCheckInterval = setInterval(checkExpiredMemberships, 30000);
+
+      // Register Service Worker for PWA / APK support
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
