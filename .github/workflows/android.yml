@@ -1,0 +1,59 @@
+name: Build Y POWER APK
+
+on:
+workflow_dispatch:
+push:
+branches: [ main ]
+
+jobs:
+build:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout
+uses: actions/checkout@v4
+
+  - name: Setup Node.js
+    uses: actions/setup-node@v4
+    with:
+      node-version: '20'
+
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: 'temurin'
+      java-version: '17'
+
+  - name: Prepare Capacitor Web App
+    run: |
+      mkdir -p www
+      cp index.html www/index.html
+      [ -f manifest.json ] && cp manifest.json www/manifest.json || true
+      [ -f sw.js ] && cp sw.js www/sw.js || true
+      npm init -y
+      npm install @capacitor/core @capacitor/cli @capacitor/android
+      npx cap init "Y POWER" "com.ypower.gym" --web-dir=www
+      npx cap add android
+      npx cap copy android
+
+  - name: Add Android Permissions
+    run: |
+      python3 -c '
+      p = "android/app/src/main/AndroidManifest.xml"
+      s = open(p).read()
+      perms = "\n    <uses-permission android:name=\"android.permission.CAMERA\" />\n    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />"
+      if "android.permission.CAMERA" not in s:
+          s = s.replace("<application", perms + "\n    <application", 1)
+      open(p, "w").write(s)
+      '
+
+  - name: Build Debug APK
+    run: |
+      cd android
+      chmod +x gradlew
+      ./gradlew assembleDebug
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: Y-POWER-APK
+      path: android/app/build/outputs/apk/debug/app-debug.apk
